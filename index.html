@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARKA — Архитектурная мебель и предметы интерьера</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fraunces & Figtree -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Figtree', system-ui, sans-serif;
+      --bg: #EEF0EE;
+      --paper: #F5F6F4;
+      --ink: #141614;
+      --muted: #5A635E;
+      --line: #D5DAD6;
+      --accent: #3F5E57;
+      --accent-soft: #6F8A82;
+      --deep: #101412;
+      --deep-elev: #1A1F1C;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+    }
+
+    /* Кастомный курсор для десктопа */
+    @media (pointer: fine) {
+      .custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate3d(-100px, -100px, 0);
+        transition: width 0.25s ease, height 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+      }
+      body, a, button {
+        cursor: none;
+      }
+    }
+    @media (pointer: coarse) {
+      .custom-cursor {
+        display: none;
+      }
+    }
+
+    /* Анимации появления при скролле */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero анимации */
+    @keyframes heroFadeUp {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heroImageIn {
+      0% { opacity: 0; transform: scale(1.08); }
+      100% { opacity: 0.78; transform: scale(1); }
+    }
+    .animate-hero-1 { animation: heroFadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards; opacity: 0; }
+    .animate-hero-2 { animation: heroFadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards; opacity: 0; }
+    .animate-hero-3 { animation: heroFadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.44s forwards; opacity: 0; }
+    .hero-image-anim { animation: heroImageIn 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="selection:bg-[#3F5E57] selection:text-[#F5F6F4]">
+
+  <!-- Кастомный курсор -->
+  <div id="custom-cursor" class="custom-cursor w-4 h-4 -ml-2 -mt-2 rounded-full border border-[#3F5E57]/80 flex items-center justify-center">
+    <span id="cursor-text" class="text-[10px] uppercase tracking-widest font-medium hidden"></span>
+  </div>
+
+  <!-- ====================================================================
+       НАВИГАЦИЯ
+  ==================================================================== -->
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-transparent py-6 text-[#F5F6F4]">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-12 flex items-center justify-between">
+      <button onclick="showHome(); window.scrollTo({top: 0, behavior: 'smooth'})" class="text-2xl md:text-3xl font-serif-editorial tracking-[0.18em] uppercase font-light focus:outline-none">
+        ARKA
+      </button>
+
+      <nav class="hidden md:flex items-center space-x-10 text-xs uppercase tracking-[0.2em] font-medium">
+        <button onclick="scrollToSection('collections')" class="hover:text-[#3F5E57] transition-colors" data-i18n="nav.collections">Коллекции</button>
+        <button onclick="scrollToSection('about')" class="hover:text-[#3F5E57] transition-colors" data-i18n="nav.about">О нас</button>
+        <button onclick="scrollToSection('materials')" class="hover:text-[#3F5E57] transition-colors" data-i18n="nav.materials">Материалы</button>
+        <button onclick="scrollToSection('journal')" class="hover:text-[#3F5E57] transition-colors" data-i18n="nav.journal">Журнал</button>
+        <button onclick="scrollToSection('footer')" class="hover:text-[#3F5E57] transition-colors" data-i18n="nav.contacts">Контакты</button>
+      </nav>
+
+      <div class="flex items-center space-x-4 md:space-x-5">
+        <!-- Переключатель языков -->
+        <div class="hidden sm:flex items-center space-x-1.5 text-xs tracking-[0.15em] font-medium">
+          <button onclick="setLang('ru')" id="lang-ru" class="text-[#3F5E57] underline underline-offset-4 transition-colors">RU</button>
+          <span class="opacity-40">/</span>
+          <button onclick="setLang('kz')" id="lang-kz" class="opacity-60 hover:opacity-100 transition-colors">KZ</button>
+        </div>
+
+        <button onclick="toggleCart(true)" class="relative flex items-center space-x-2 text-xs uppercase tracking-[0.15em] hover:text-[#3F5E57] transition-colors p-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4 stroke-[1.5]"></i>
+          <span class="hidden sm:inline" data-i18n="nav.cart">Корзина</span>
+          <span id="cart-badge" class="hidden ml-1 inline-flex items-center justify-center w-5 h-5 text-[10px] rounded-full bg-[#3F5E57] text-[#F5F6F4]">0</span>
+        </button>
+
+        <button onclick="toggleMobileMenu(true)" class="md:hidden p-2 focus:outline-none" aria-label="Меню">
+          <i data-lucide="menu" class="w-5 h-5 stroke-[1.5]"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div id="mobile-menu" class="hidden fixed inset-0 z-50 bg-[#101412] text-[#F5F6F4] flex-col justify-between p-8">
+    <div class="flex justify-between items-center">
+      <span class="text-2xl font-serif-editorial tracking-[0.18em]">ARKA</span>
+      <button onclick="toggleMobileMenu(false)" class="p-2">
+        <i data-lucide="x" class="w-6 h-6 stroke-[1.5]"></i>
+      </button>
+    </div>
+    <nav class="flex flex-col space-y-6 text-3xl font-serif-editorial">
+      <button onclick="scrollToSection('collections')" class="text-left hover:text-[#3F5E57]" data-i18n="nav.collections">Коллекции</button>
+      <button onclick="scrollToSection('about')" class="text-left hover:text-[#3F5E57]" data-i18n="nav.about">О нас</button>
+      <button onclick="scrollToSection('materials')" class="text-left hover:text-[#3F5E57]" data-i18n="nav.materials">Материалы</button>
+      <button onclick="scrollToSection('journal')" class="text-left hover:text-[#3F5E57]" data-i18n="nav.journal">Журнал</button>
+      <button onclick="scrollToSection('footer')" class="text-left hover:text-[#3F5E57]" data-i18n="nav.contacts">Контакты</button>
+    </nav>
+    <div class="flex justify-between items-center pt-6 border-t border-[#F5F6F4]/15">
+      <div class="text-xs text-[#D5DAD6]/60 tracking-widest uppercase">Астана · Алматы · Милан</div>
+      <div class="flex items-center space-x-2 text-xs tracking-widest">
+        <button onclick="setLang('ru')" class="hover:text-[#3F5E57]">RU</button>
+        <span>/</span>
+        <button onclick="setLang('kz')" class="hover:text-[#3F5E57]">KZ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       ГЛАВНАЯ СТРАНИЦА
+  ==================================================================== -->
+  <main id="home-view">
+    <!-- 1. HERO-СЕКЦИЯ -->
+    <section class="relative h-screen min-h-[680px] w-full flex items-end pb-16 md:pb-24 px-6 md:px-12 overflow-hidden bg-[#101412]">
+      <img
+        src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1920&q=85"
+        alt="Архитектурный интерьер ARKA"
+        class="hero-image-anim absolute inset-0 w-full h-full object-cover"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#141614]/90 via-[#141614]/30 to-transparent"></div>
+
+      <div class="relative z-10 max-w-[1440px] mx-auto w-full text-[#F5F6F4]">
+        <div class="max-w-2xl">
+          <p class="animate-hero-1 font-serif-editorial text-6xl sm:text-7xl md:text-8xl tracking-[0.16em] uppercase font-light mb-6 md:mb-8">ARKA</p>
+          <h1 class="animate-hero-2 text-2xl sm:text-3xl md:text-4xl font-serif-editorial font-light leading-snug tracking-tight mb-5" data-i18n="hero.title">
+            Архитектура тишины
+          </h1>
+          <p class="animate-hero-3 text-sm md:text-[15px] text-[#F5F6F4]/80 font-light leading-relaxed max-w-md mb-8" data-i18n="hero.desc">
+            Мебель и объекты из камня, дерева и текстиля — для пространств, где важны пропорции и тишина.
+          </p>
+          <button onclick="scrollToSection('collections')" class="animate-hero-3 inline-flex items-center space-x-3 text-xs uppercase tracking-[0.22em] border-b border-[#F5F6F4]/45 pb-2 hover:border-[#F5F6F4] transition-all group">
+            <span data-i18n="hero.cta">Открыть коллекцию</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 stroke-[1.5] transition-transform group-hover:translate-x-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. О НАС (ФИЛОСОФИЯ) -->
+    <section id="about" class="py-24 md:py-36 px-6 md:px-12 max-w-[1440px] mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-5 space-y-8 reveal-on-scroll">
+          <span class="text-xs uppercase tracking-[0.25em] text-[#3F5E57] block" data-i18n="about.tag">01 / Философия</span>
+          <h2 class="text-4xl md:text-6xl font-serif-editorial font-light leading-[1.08]">
+            <span data-i18n="about.title1">Предметы красоты.</span><br />
+            <span class="italic text-[#3F5E57]" data-i18n="about.title2">Пространства</span>
+            <span data-i18n="about.title3">смысла.</span>
+          </h2>
+          <p class="text-sm md:text-base text-[#141614]/75 font-light leading-relaxed max-w-md" data-i18n="about.desc">
+            В основе каждого объекта ARKA лежит уважение к природной форме и честность материала. Мы отказываемся от избыточности, оставляя лишь чистую геометрию, баланс пропорций и тепло ручной обработки.
+          </p>
+          <div class="pt-6 w-2/3 hidden lg:block">
+            <div class="aspect-[4/3] overflow-hidden bg-[#D5DAD6]">
+              <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=85" alt="Деталь интерьера" class="w-full h-full object-cover" />
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-7 reveal-on-scroll">
+          <div class="aspect-[4/5] md:aspect-[16/14] overflow-hidden bg-[#D5DAD6]">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85" alt="Архитектурное пространство ARKA" class="w-full h-full object-cover hover:scale-105 transition-transform duration-1000" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. КОЛЛЕКЦИИ -->
+    <section id="collections" class="py-20 md:py-28">
+      <div class="max-w-[1440px] mx-auto px-6 md:px-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6 reveal-on-scroll">
+          <div>
+            <span class="text-xs uppercase tracking-[0.25em] text-[#3F5E57] block mb-3" data-i18n="collections.tag">02 / Направления</span>
+            <h2 class="text-4xl md:text-5xl font-serif-editorial font-light" data-i18n="collections.title">Коллекции</h2>
+          </div>
+          <p class="text-sm text-[#5A635E] max-w-md font-light" data-i18n="collections.desc">
+            Выберите категорию, чтобы отфильтровать избранные объекты, или изучите каждое направление как самостоятельную визуальную историю.
+          </p>
+        </div>
+        <div id="collections-grid" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-14 md:gap-y-16"></div>
+      </div>
+    </section>
+
+    <!-- 4. ИЗБРАННЫЕ ОБЪЕКТЫ -->
+    <section id="featured-products" class="py-24 md:py-36 px-6 md:px-12 max-w-[1440px] mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 reveal-on-scroll">
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] text-[#3F5E57] block mb-3" data-i18n="products.tag">03 / Каталог</span>
+          <h2 class="text-4xl md:text-5xl font-serif-editorial font-light" data-i18n="products.title">Избранные объекты</h2>
+        </div>
+        <div id="category-filters" class="flex flex-wrap gap-x-6 gap-y-3"></div>
+      </div>
+      <div id="products-grid" class="grid grid-cols-1 md:grid-cols-12 gap-y-16 md:gap-x-10"></div>
+    </section>
+
+    <!-- 5. МАТЕРИАЛЫ -->
+    <section id="materials" class="py-24 md:py-32 bg-[#101412] text-[#F5F6F4]">
+      <div class="max-w-[1440px] mx-auto px-6 md:px-12">
+        <div class="max-w-2xl mb-16 reveal-on-scroll">
+          <span class="text-xs uppercase tracking-[0.25em] text-[#6F8A82] block mb-3" data-i18n="materials.tag">04 / Материальность</span>
+          <h2 class="text-4xl md:text-6xl font-serif-editorial font-light leading-tight">
+            <span data-i18n="materials.title1">Природные текстуры и</span>
+            <span class="italic text-[#6F8A82]" data-i18n="materials.title2">ручная работа</span>
+          </h2>
+        </div>
+        <div id="materials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8"></div>
+      </div>
+    </section>
+
+    <!-- 6. ЖУРНАЛ -->
+    <section id="journal" class="py-24 md:py-36 px-6 md:px-12 max-w-[1440px] mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 reveal-on-scroll">
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] text-[#3F5E57] block mb-3" data-i18n="journal.tag">05 / Издание</span>
+          <h2 class="text-4xl md:text-5xl font-serif-editorial font-light" data-i18n="journal.title">Журнал ARKA</h2>
+        </div>
+        <p class="text-sm text-[#141614]/70 max-w-md font-light" data-i18n="journal.desc">
+          Эссе об архитектуре, диалоги с дизайнерами и исследования тактильности в современном жилом пространстве.
+        </p>
+      </div>
+      <div id="journal-grid" class="grid grid-cols-1 md:grid-cols-3 gap-10"></div>
+    </section>
+  </main>
+
+  <!-- ====================================================================
+       ДЕТАЛЬНАЯ СТРАНИЦА ТОВАРА (СКРЫТА ПО УМОЛЧАНИЮ)
+  ==================================================================== -->
+  <main id="product-detail-view" class="hidden pt-28 pb-24 px-6 md:px-12 max-w-[1440px] mx-auto"></main>
+
+  <!-- ====================================================================
+       ФУТЕР
+  ==================================================================== -->
+  <footer id="footer" class="bg-[#101412] text-[#F5F6F4] pt-20 pb-12 px-6 md:px-12">
+    <div class="max-w-[1440px] mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#F5F6F4]/15">
+        <div class="md:col-span-4 space-y-6">
+          <div class="text-3xl font-serif-editorial tracking-[0.2em] uppercase">ARKA</div>
+          <p class="text-xs text-[#F5F6F4]/65 leading-relaxed max-w-xs font-light" data-i18n="footer.desc">
+            Архитектурная мебель и предметы интерьера. Создано для тех, кто ценит тишину, пропорции и честность природных материалов.
+          </p>
+        </div>
+
+        <div class="md:col-span-2 space-y-3 text-xs uppercase tracking-[0.18em]">
+          <p class="text-[#3F5E57] mb-4" data-i18n="footer.navTitle">Навигация</p>
+          <button onclick="scrollToSection('collections')" class="block hover:text-[#3F5E57]" data-i18n="nav.collections">Коллекции</button>
+          <button onclick="scrollToSection('about')" class="block hover:text-[#3F5E57]" data-i18n="nav.about">О нас</button>
+          <button onclick="scrollToSection('materials')" class="block hover:text-[#3F5E57]" data-i18n="nav.materials">Материалы</button>
+          <button onclick="scrollToSection('journal')" class="block hover:text-[#3F5E57]" data-i18n="nav.journal">Журнал</button>
+        </div>
+
+        <div class="md:col-span-3 space-y-3 text-xs font-light text-[#F5F6F4]/75">
+          <p class="text-[#3F5E57] uppercase tracking-[0.18em] mb-4 font-medium" data-i18n="footer.showroomsTitle">Шоурумы</p>
+          <p data-i18n="footer.address1">Астана, пр. Мәңгілік Ел, 42</p>
+          <p data-i18n="footer.address2">Алматы, ул. Курмангазы, 61</p>
+          <p class="pt-2">hello@arka-atelier.kz</p>
+          <p>+7 (7172) 00-00-00</p>
+        </div>
+
+        <div class="md:col-span-3 space-y-4">
+          <p class="text-xs uppercase tracking-[0.18em] text-[#3F5E57]" data-i18n="footer.newsletterTitle">Рассылка</p>
+          <p class="text-xs text-[#F5F6F4]/65 font-light" data-i18n="footer.newsletterDesc">
+            Закрытые презентации коллекций и новые статьи журнала.
+          </p>
+          <form id="newsletter-form" onsubmit="handleSubscribe(event)" class="flex border-b border-[#F5F6F4]/30 pb-2">
+            <input type="email" required id="newsletter-email" placeholder="Ваш e-mail" class="bg-transparent text-xs w-full focus:outline-none placeholder:text-[#F5F6F4]/40" />
+            <button type="submit" class="text-xs uppercase tracking-[0.15em] hover:text-[#3F5E57] transition-colors">OK</button>
+          </form>
+          <p id="newsletter-success" class="hidden text-xs text-[#D5DAD6] flex items-center space-x-2 py-2">
+            <i data-lucide="check" class="w-4 h-4 text-[#3F5E57]"></i>
+            <span data-i18n="footer.newsletterSuccess">Вы подписаны на рассылку ARKA.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row justify-between items-center text-[11px] text-[#F5F6F4]/45 uppercase tracking-[0.18em] gap-4">
+        <span data-i18n="footer.copyright">© 2026 ARKA Atelier. Все права защищены.</span>
+        <div class="flex space-x-6">
+          <a href="#footer" class="hover:text-[#F5F6F4]">Instagram</a>
+          <a href="#footer" class="hover:text-[#F5F6F4]">Pinterest</a>
+          <a href="#footer" class="hover:text-[#F5F6F4]">Telegram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================
+       МОДАЛЬНОЕ ОКНО СТАТЬИ ЖУРНАЛА
+  ==================================================================== -->
+  <div id="article-modal" class="hidden fixed inset-0 z-50 bg-[#141614]/70 backdrop-blur-sm justify-center items-center p-4 md:p-8 overflow-y-auto" onclick="closeArticle()">
+    <div id="article-modal-content" class="bg-[#F5F6F4] text-[#141614] max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-12 relative" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- ====================================================================
+       ВЫДВИЖНАЯ КОРЗИНА
+  ==================================================================== -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 justify-end bg-[#141614]/60 backdrop-blur-[2px]" onclick="toggleCart(false)">
+    <div class="bg-[#F5F6F4] text-[#141614] w-full max-w-md h-full flex flex-col justify-between p-6 md:p-8" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-[#D5DAD6] pb-5">
+        <h2 class="text-2xl font-serif-editorial">
+          <span data-i18n="cart.title">Корзина</span> (<span id="cart-count-title">0</span>)
+        </h2>
+        <button onclick="toggleCart(false)" class="p-2 hover:text-[#3F5E57]">
+          <i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i>
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto py-6 space-y-6"></div>
+
+      <form id="checkout-form" onsubmit="handleCheckout(event)" class="hidden border-t border-[#D5DAD6] pt-5 space-y-4">
+        <div class="flex justify-between items-baseline">
+          <span class="text-xs uppercase tracking-[0.18em] text-[#141614]/60" data-i18n="cart.total">Итого</span>
+          <span id="cart-total-price" class="text-xl font-serif-editorial">0 ₸</span>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-[0.15em] text-[#141614]/60 mb-1.5" data-i18n="cart.phoneLabel">Номер телефона</label>
+          <input type="tel" required id="checkout-phone" placeholder="+7 (7__) ___-__-__" class="w-full px-4 py-3 bg-transparent border border-[#D5DAD6] focus:border-[#141614] focus:outline-none text-sm font-light" />
+        </div>
+        <button type="submit" class="w-full py-4 bg-[#141614] text-[#F5F6F4] text-xs uppercase tracking-[0.22em] hover:bg-[#3F5E57] transition-colors" data-i18n="cart.checkout">
+          Оформить заказ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (ВМЕСТО ALERT)
+  ==================================================================== -->
+  <div id="toast-box" class="hidden fixed bottom-8 right-8 z-[100] bg-[#101412] text-[#F5F6F4] px-6 py-4 shadow-2xl border border-[#3F5E57] flex items-center space-x-3 transition-all">
+    <i data-lucide="check" class="w-5 h-5 text-[#6F8A82]"></i>
+    <span id="toast-message" class="text-sm font-light tracking-wide"></span>
+  </div>
+
+  <!-- ====================================================================
+       JAVASCRIPT ЛОГИКА
+  ==================================================================== -->
+  <script>
+    let currentLang = 'ru';
+    let selectedCategory = 'Все';
+    let cart = [];
+
+    const UI_TEXT = {
+      ru: {
+        nav: { collections: 'Коллекции', about: 'О нас', materials: 'Материалы', journal: 'Журнал', contacts: 'Контакты', cart: 'Корзина' },
+        hero: { title: 'Архитектура тишины', desc: 'Мебель и объекты из камня, дерева и текстиля — для пространств, где важны пропорции и тишина.', cta: 'Открыть коллекцию' },
+        about: { tag: '01 / Философия', title1: 'Предметы красоты.', title2: 'Пространства', title3: 'смысла.', desc: 'В основе каждого объекта ARKA лежит уважение к природной форме и честность материала. Мы отказываемся от избыточности, оставляя лишь чистую геометрию, баланс пропорций и тепло ручной обработки.' },
+        collections: { tag: '02 / Направления', title: 'Коллекции', desc: 'Выберите категорию, чтобы отфильтровать избранные объекты, или изучите каждое направление как самостоятельную визуальную историю.', cursor: 'Смотреть' },
+        products: { tag: '03 / Каталог', title: 'Избранные объекты', all: 'Все', cursor: 'Открыть', back: 'Вернуться к коллекции', materialLabel: 'Материал и отделка:', dimensionsLabel: 'Габариты (Ш × Г × В)', addToCart: 'Добавить в корзину', added: 'Добавлено в корзину', related: 'Похожие объекты' },
+        materials: { tag: '04 / Материальность', title1: 'Природные текстуры и', title2: 'ручная работа' },
+        journal: { tag: '05 / Издание', title: 'Журнал ARKA', desc: 'Эссе об архитектуре, диалоги с дизайнерами и исследования тактильности в современном жилом пространстве.', readMore: 'Читать эссе' },
+        footer: { desc: 'Архитектурная мебель и предметы интерьера. Создано для тех, кто ценит тишину, пропорции и честность природных материалов.', navTitle: 'Навигация', showroomsTitle: 'Шоурумы', address1: 'Астана, пр. Мәңгілік Ел, 42', address2: 'Алматы, ул. Курмангазы, 61', newsletterTitle: 'Рассылка', newsletterDesc: 'Закрытые презентации коллекций и новые статьи журнала.', newsletterSuccess: 'Вы подписаны на рассылку ARKA.', emailPlaceholder: 'Ваш e-mail', copyright: '© 2026 ARKA Atelier. Все права защищены.' },
+        cart: { title: 'Корзина', empty: 'Ваша корзина пока пуста', total: 'Итого', phoneLabel: 'Номер телефона', checkout: 'Оформить заказ', alertSuccess: 'Заказ оформлен! Оплата на месте.', alertPhoneError: 'Пожалуйста, введите номер телефона.' }
+      },
+      kz: {
+        nav: { collections: 'Топтамалар', about: 'Біз туралы', materials: 'Материалдар', journal: 'Журнал', contacts: 'Байланыс', cart: 'Себет' },
+        hero: { title: 'Тыныштық сәулеті', desc: 'Тас, ағаш және тоқымадан жасалған жиһаз — пропорция мен тыныштықты бағалайтын кеңістіктер үшін.', cta: 'Топтаманы ашу' },
+        about: { tag: '01 / Философия', title1: 'Сұлулық нысандары.', title2: 'Мағыналы', title3: 'кеңістіктер.', desc: 'Әрбір ARKA нысанының негізінде табиғи пішінге деген құрмет пен материалдың шынайылығы жатыр. Біз артықшылықтан бас тартып, тек таза геометрия мен қолөнер жылуын қалдырамыз.' },
+        collections: { tag: '02 / Бағыттар', title: 'Топтамалар', desc: 'Таңдаулы нысандарды сүзу үшін санатты таңдаңыз немесе әр бағытты жеке визуалды оқиға ретінде зерттеңіз.', cursor: 'Қарау' },
+        products: { tag: '03 / Каталог', title: 'Таңдаулы нысандар', all: 'Барлығы', cursor: 'Ашу', back: 'Топтамаға оралу', materialLabel: 'Материал және әрлеу:', dimensionsLabel: 'Өлшемдері (Е × Т × Б)', addToCart: 'Себетке қосу', added: 'Себетке қосылды', related: 'Ұқсас нысандар' },
+        materials: { tag: '04 / Материалдылық', title1: 'Табиғи текстуралар және', title2: 'қолөнер' },
+        journal: { tag: '05 / Басылым', title: 'ARKA Журналы', desc: 'Сәулет өнері туралы эсселер, дизайнерлермен сұхбаттар және заманауи тұрғын үй кеңістігіндегі тактильділік зерттеулері.', readMore: 'Эссені оқу' },
+        footer: { desc: 'Сәулеттік жиһаз және интерьер бұйымдары. Тыныштықты, пропорцияны және табиғи материалдардың шынайылығын бағалайтындар үшін жасалған.', navTitle: 'Навигация', showroomsTitle: 'Шоурумдар', address1: 'Астана, Мәңгілік Ел даңғ., 42', address2: 'Алматы, Құрманғазы көш., 61', newsletterTitle: 'Жазылым', newsletterDesc: 'Топтамалардың жабық таныстырылымдары мен журналдың жаңа мақалалары.', newsletterSuccess: 'Сіз ARKA жаңалықтарына жазылдыңыз.', emailPlaceholder: 'Сіздің e-mail', copyright: '© 2026 ARKA Atelier. Барлық құқықтар қорғалған.' },
+        cart: { title: 'Себет', empty: 'Себетіңіз әзірге бос', total: 'Барлығы', phoneLabel: 'Телефон нөмірі', checkout: 'Тапсырыс беру', alertSuccess: 'Тапсырыс рәсімделді! Төлем орнында.', alertPhoneError: 'Телефон нөмірін енгізіңіз.' }
+      }
+    };
+
+    const PRODUCTS = [
+      {
+        id: 'solis-sofa', categoryKey: 'Гостиная',
+        name: { ru: 'Диван Solis', kz: 'Solis диваны' },
+        collection: { ru: 'Гостиная', kz: 'Қонақ бөлме' },
+        designer: { ru: 'Ателье ARKA × Марко Беллини', kz: 'ARKA Ательесі × Марко Беллини' },
+        price: 680000, dimensions: '280 × 105 × 72 см',
+        shortDesc: { ru: 'Низкий модульный силуэт с глубокой посадкой и архитектурным основанием из массива дуба.', kz: 'Терең отыратын аласа модульді силуэт және тұтас емен ағашынан жасалған сәулеттік негіз.' },
+        description: { ru: 'Диван Solis воплощает философию тихой роскоши. Его монументальная, но визуально невесомая форма создается за счет утопленного цоколя из тонированного дуба и объемных подушек, обтянутых бельгийским букле ручной работы.', kz: 'Solis диваны тыныш сән-салтанат философиясын бейнелейді. Оның монументалды, бірақ көзге жеңіл пішіні реңктелген емен ағашынан жасалған іргетас пен қолдан тоқылған бельгиялық буклемен қапталған көлемді жастықтар есебінен жасалады.' },
+        images: ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1400&q=85', 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85'],
+        materials: [{ name: { ru: 'Бельгийское букле Айвори', kz: 'Бельгиялық букле Айвори' }, color: '#F3EFE6' }, { name: { ru: 'Лён Графит', kz: 'Графит зығыр' }, color: '#3E3C38' }]
+      },
+      {
+        id: 'monolith-table', categoryKey: 'Столовая',
+        name: { ru: 'Обеденный стол Monolith', kz: 'Monolith ас үстелі' },
+        collection: { ru: 'Столовая', kz: 'Ас бөлме' },
+        designer: { ru: 'Студия ARKA', kz: 'ARKA Студиясы' },
+        price: 540000, dimensions: '260 × 110 × 75 см',
+        shortDesc: { ru: 'Скульптурный стол из цельного римского травертина с открытой пористой текстурой.', kz: 'Ашық кеуекті текстурасы бар тұтас римдік травертиннен жасалған мүсіндік үстел.' },
+        description: { ru: 'Высеченный из отборных блоков римского травертина, стол Monolith стирает грань между мебелью и современной скульптурой.', kz: 'Таңдаулы римдік травертин блоктарынан қашалған Monolith үстелі жиһаз бен заманауи мүсін арасындағы шекараны жояды.' },
+        images: ['https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?auto=format&fit=crop&w=1400&q=85', 'https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=1400&q=85'],
+        materials: [{ name: { ru: 'Римский травертин', kz: 'Римдік травертин' }, color: '#E3D9C6' }, { name: { ru: 'Мрамор Nero Marquina', kz: 'Nero Marquina мәрмәрі' }, color: '#242321' }]
+      },
+      {
+        id: 'kanso-chair', categoryKey: 'Гостиная',
+        name: { ru: 'Кресло Kanso', kz: 'Kanso креслосы' },
+        collection: { ru: 'Гостиная', kz: 'Қонақ бөлме' },
+        designer: { ru: 'Кендзи Сато для ARKA', kz: 'ARKA үшін Кендзи Сато' },
+        price: 295000, dimensions: '84 × 88 × 68 см',
+        shortDesc: { ru: 'Низкое лаунж-кресло из массива американского ореха и натуральной седельной кожи.', kz: 'Америкалық жаңғақ ағашы мен табиғи ер-тоқым былғарысынан жасалған аласа лаунж-кресло.' },
+        description: { ru: 'Вдохновленное японским понятием простоты «Кансо», это кресло объединяет безупречную столярную работу и тактильную выразительность.', kz: 'Жапондық «Кансо» қарапайымдылық ұғымынан шабыттанған бұл кресло мінсіз ағаш ұсталығы мен тактильді айқындылықты біріктіреді.' },
+        images: ['https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=1200&q=85'],
+        materials: [{ name: { ru: 'Орех и Коньячная кожа', kz: 'Жаңғақ және Коньяк былғарысы' }, color: '#8C5A3C' }, { name: { ru: 'Черненый дуб', kz: 'Қара емен' }, color: '#141614' }]
+      },
+      {
+        id: 'alba-bed', categoryKey: 'Спальня',
+        name: { ru: 'Кровать Alba', kz: 'Alba төсегі' },
+        collection: { ru: 'Спальня', kz: 'Жатын бөлме' },
+        designer: { ru: 'Ателье ARKA', kz: 'ARKA Ательесі' },
+        price: 720000, dimensions: '225 × 210 × 95 см',
+        shortDesc: { ru: 'Архитектурное изголовье с интегрированными прикроватными консолями из шпона дуба.', kz: 'Емен шпонынан жасалған кіріктірілген төсек жанындағы консольдері бар сәулеттік бас жағы.' },
+        description: { ru: 'Кровать Alba спроектирована как тихая гавань. Широкое горизонтальное изголовье, обитое натуральным неокрашенным льном.', kz: 'Alba төсегі тыныш айлақ ретінде жобаланған. Табиғи боялмаған зығырмен қапталған кең көлденең бас жағы.' },
+        images: ['https://images.unsplash.com/photo-1617325247661-675ab4b64ae2?auto=format&fit=crop&w=1400&q=85'],
+        materials: [{ name: { ru: 'Неокрашенный лён', kz: 'Боялмаған зығыр' }, color: '#D5DAD6' }]
+      },
+      {
+        id: 'vesper-lamp', categoryKey: 'Предметы',
+        name: { ru: 'Торшер Vesper', kz: 'Vesper торшері' },
+        collection: { ru: 'Предметы', kz: 'Бұйымдар' },
+        designer: { ru: 'Елена Воронцова', kz: 'Елена Воронцова' },
+        price: 145000, dimensions: '42 × 42 × 165 см',
+        shortDesc: { ru: 'Светильник с основанием из матовой латуни и рассеивателем из выдувного алебастра.', kz: 'Күңгірт жезден жасалған негізі және үрленген алебастрдан жасалған шашыратқышы бар шам.' },
+        description: { ru: 'Vesper создает мягкое, обволакивающее освещение, напоминающее закатный свет.', kz: 'Vesper күн батуындағы жарықты еске түсіретін жұмсақ жарық береді.' },
+        images: ['https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1200&q=85'],
+        materials: [{ name: { ru: 'Матовая латунь', kz: 'Күңгірт жез' }, color: '#D4AF37' }]
+      }
+    ];
+
+    const COLLECTIONS = [
+      { id: 'Гостиная', title: { ru: 'Гостиная', kz: 'Қонақ бөлме' }, subtitle: { ru: 'Пространство диалога и покоя', kz: 'Диалог пен тыныштық кеңістігі' }, count: { ru: '14 предметов', kz: '14 бұйым' }, image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85' },
+      { id: 'Столовая', title: { ru: 'Столовая', kz: 'Ас бөлме' }, subtitle: { ru: 'Ритуалы гостеприимства в камне и дереве', kz: 'Тас пен ағаштағы қонақжайлылық рәсімдері' }, count: { ru: '9 предметов', kz: '9 бұйым' }, image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1400&q=85' },
+      { id: 'Спальня', title: { ru: 'Спальня', kz: 'Жатын бөлме' }, subtitle: { ru: 'Тактильная тишина и мягкие формы', kz: 'Тактильді тыныштық пен жұмсақ пішіндер' }, count: { ru: '7 предметов', kz: '7 бұйым' }, image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1400&q=85' },
+      { id: 'Предметы', title: { ru: 'Предметы', kz: 'Бұйымдар' }, subtitle: { ru: 'Скульптурные акценты и свет', kz: 'Мүсіндік екпіндер мен жарық' }, count: { ru: '22 предмета', kz: '22 бұйым' }, image: 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1400&q=85' }
+    ];
+
+    const MATERIALS = [
+      { name: { ru: 'Массив дуба и ореха', kz: 'Тұтас емен және жаңғақ' }, origin: { ru: 'Европейские леса', kz: 'Еуропалық ормандар' }, desc: { ru: 'Выдержанная древесина камерной сушки под натуральным маслом.', kz: 'Табиғи май астындағы камералық кептіруден өткен ағаш.' }, image: 'https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?auto=format&fit=crop&w=1000&q=85' },
+      { name: { ru: 'Травертин и Мрамор', kz: 'Травертин және Мәрмәр' }, origin: { ru: 'Италия', kz: 'Италия' }, desc: { ru: 'Открытые поры нешлифованного травертина и благородные прожилки мрамора.', kz: 'Тегістелмеген травертиннің ашық кеуектері мен мәрмәр тамырлары.' }, image: 'https://images.unsplash.com/photo-1618221118493-9cfa1a1c00da?auto=format&fit=crop&w=1000&q=85' },
+      { name: { ru: 'Букле, Лён и Кожа', kz: 'Букле, Зығыр және Былғары' }, origin: { ru: 'Бельгия и Италия', kz: 'Бельгия және Италия' }, desc: { ru: 'Неокрашенный бельгийский лён, объемное букле и кожа растительного дубления.', kz: 'Боялмаған бельгиялық зығыр, көлемді букле және былғары.' }, image: 'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=1000&q=85' },
+      { name: { ru: 'Матовая латунь', kz: 'Күңгірт жез' }, origin: { ru: 'Мастерские Милана', kz: 'Милан шеберханалары' }, desc: { ru: 'Металлические элементы патинируются вручную, создавая глубокий блеск.', kz: 'Металл элементтері қолмен патинацияланады.' }, image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1000&q=85' }
+    ];
+
+    const JOURNAL_ARTICLES = [
+      { id: 'silence', category: { ru: 'Архитектура', kz: 'Сәулет' }, date: { ru: '14 Ноября 2025', kz: '14 Қараша 2025' }, title: { ru: 'Архитектура тишины: почему пустота стала главной роскошью', kz: 'Тыныштық сәулеті: неге бос кеңістік басты сән-салтанатқа айналды' }, excerpt: { ru: 'Размышления о том, как отказ от визуального шума возвращает интерьеру способность исцелять.', kz: 'Визуалды шудан бас тарту интерьерге емдеу қабілетін қалай қайтаратыны туралы.' }, image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85', content: { ru: ['В эпоху постоянной цифровой стимуляции дом становится убежищем. Современная архитектура обращается к концепции «негативного пространства».', 'Отказ от сиюминутных трендов в пользу честных пропорций позволяет создать интерьер, который не утомляет взгляд.'], kz: ['Тұрақты цифрлық ынталандыру дәуірінде үй панаға айналады.', 'Шынайы пропорциялар мен табиғи материалдарды таңдау көзді шаршатпайтын интерьер жасауға мүмкіндік береді.'] } },
+      { id: 'materials', category: { ru: 'Материалы', kz: 'Материалдар' }, date: { ru: '28 Октября 2025', kz: '28 Қазан 2025' }, title: { ru: 'Эстетика несовершенства: как стареют натуральные материалы', kz: 'Кемшіліксіздік эстетикасы: табиғи материалдар қалай ескіреді' }, excerpt: { ru: 'Почему патина на латуни и поры в камне ценятся выше стерильного глянца.', kz: 'Неліктен жездегі патина мен тастағы кеуектер мінсіз жылтырдан жоғары бағаланады.' }, image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85', content: { ru: ['Натуральные материалы живут вместе с вами, фиксируя историю дома.', 'Массив дерева темнеет под воздействием солнца, а кожа становится мягче.'], kz: ['Табиғи материалдар сізбен бірге өмір сүріп, үйдің тарихын сақтайды.'] } },
+      { id: 'light', category: { ru: 'Интерьеры', kz: 'Интерьерлер' }, date: { ru: '05 Октября 2025', kz: '05 Қазан 2025' }, title: { ru: 'Диалог со светом: проектирование резиденции в горах', kz: 'Жарықпен диалог: таудағы резиденцияны жобалау' }, excerpt: { ru: 'Экскурсия по загородному дому, где бетон, стекло и мебель ARKA растворяются в лесу.', kz: 'Бетон, әйнек және ARKA жиһазы орманмен үйлесетін үйге саяхат.' }, image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85', content: { ru: ['Панорамные окна этой резиденции обеспечивают ровный, мягкий свет в течение всего дня.'], kz: ['Бұл резиденцияның панорамалық терезелері күні бойы жұмсақ жарықты қамтамасыз етеді.'] } }
+    ];
+
+    function formatPrice(price) {
+      return new Intl.NumberFormat('ru-RU').format(price) + ' ₸';
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('lang-ru').className = lang === 'ru' ? 'text-[#3F5E57] underline underline-offset-4 transition-colors' : 'opacity-60 hover:opacity-100 transition-colors';
+      document.getElementById('lang-kz').className = lang === 'kz' ? 'text-[#3F5E57] underline underline-offset-4 transition-colors' : 'opacity-60 hover:opacity-100 transition-colors';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const keys = el.getAttribute('data-i18n').split('.');
+        let val = UI_TEXT[lang];
+        keys.forEach(k => val = val[k]);
+        if (val) el.textContent = val;
+      });
+      document.getElementById('newsletter-email').placeholder = UI_TEXT[lang].footer.emailPlaceholder;
+
+      renderCollections();
+      renderFilters();
+      renderProducts();
+      renderMaterials();
+      renderJournal();
+      renderCart();
+    }
+
+    function renderCollections() {
+      const t = UI_TEXT[currentLang];
+      const grid = document.getElementById('collections-grid');
+      grid.innerHTML = COLLECTIONS.map((col, idx) => `
+        <div onclick="filterAndScroll('${col.id}')" class="group cursor-pointer reveal-on-scroll ${idx % 2 === 1 ? 'md:mt-16' : ''}">
+          <div class="aspect-[16/11] overflow-hidden bg-[#D5DAD6] mb-5">
+            <img src="${col.image}" alt="${col.title[currentLang]}" loading="lazy" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-[1.04]" />
+          </div>
+          <div class="flex justify-between items-end gap-4">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.2em] text-[#3F5E57]">${col.count[currentLang]}</span>
+              <h3 class="text-3xl font-serif-editorial mt-1 group-hover:text-[#3F5E57] transition-colors">${col.title[currentLang]}</h3>
+              <p class="text-xs text-[#5A635E] mt-1 font-light">${col.subtitle[currentLang]}</p>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-5 h-5 stroke-[1.25] text-[#141614] shrink-0 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+      observeReveals();
+    }
+
+    function renderFilters() {
+      const t = UI_TEXT[currentLang];
+      const cats = [
+        { key: 'Все', label: t.products.all },
+        { key: 'Гостиная', label: COLLECTIONS[0].title[currentLang] },
+        { key: 'Столовая', label: COLLECTIONS[1].title[currentLang] },
+        { key: 'Спальня', label: COLLECTIONS[2].title[currentLang] },
+        { key: 'Предметы', label: COLLECTIONS[3].title[currentLang] }
+      ];
+      document.getElementById('category-filters').innerHTML = cats.map(c => `
+        <button onclick="setCategory('${c.key}')" class="relative pb-1 text-xs uppercase tracking-[0.18em] transition-colors ${selectedCategory === c.key ? 'text-[#141614] border-b border-[#141614]' : 'text-[#5A635E] hover:text-[#141614]'}">
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderFilters();
+      renderProducts();
+    }
+
+    function filterAndScroll(cat) {
+      setCategory(cat);
+      scrollToSection('featured-products');
+    }
+
+    function renderProducts() {
+      const filtered = selectedCategory === 'Все' ? PRODUCTS : PRODUCTS.filter(p => p.categoryKey === selectedCategory);
+      document.getElementById('products-grid').innerHTML = filtered.map((p, idx) => {
+        const span = idx % 3 === 0 ? 'md:col-span-7' : idx % 3 === 1 ? 'md:col-span-5 md:mt-16' : 'md:col-span-6';
+        return `
+          <div onclick="openProduct('${p.id}')" class="${span} group cursor-pointer reveal-on-scroll">
+            <div class="aspect-[4/3] overflow-hidden bg-[#D5DAD6] mb-5 relative">
+              <img src="${p.images[0]}" alt="${p.name[currentLang]}" loading="lazy" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </div>
+            <div class="flex justify-between items-baseline border-b border-[#D5DAD6] pb-3">
+              <div>
+                <h3 class="text-2xl md:text-3xl font-serif-editorial group-hover:text-[#3F5E57] transition-colors">${p.name[currentLang]}</h3>
+                <p class="text-xs uppercase tracking-[0.15em] text-[#141614]/55 mt-1">${p.designer[currentLang]}</p>
+              </div>
+              <span class="text-base font-light whitespace-nowrap ml-4">${formatPrice(p.price)}</span>
+            </div>
+            <p class="text-sm text-[#141614]/70 font-light mt-3 line-clamp-2">${p.shortDesc[currentLang]}</p>
+          </div>
+        `;
+      }).join('');
+      observeReveals();
+    }
+
+    function renderMaterials() {
+      document.getElementById('materials-grid').innerHTML = MATERIALS.map(m => `
+        <div class="group reveal-on-scroll">
+          <div class="aspect-[3/4] overflow-hidden bg-[#1A1F1C] mb-6">
+            <img src="${m.image}" alt="${m.name[currentLang]}" loading="lazy" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700" />
+          </div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-[#6F8A82] mb-2">${m.origin[currentLang]}</p>
+          <h3 class="text-2xl font-serif-editorial mb-3">${m.name[currentLang]}</h3>
+          <p class="text-xs leading-relaxed text-[#F5F6F4]/70 font-light">${m.desc[currentLang]}</p>
+        </div>
+      `).join('');
+      observeReveals();
+    }
+
+    function renderJournal() {
+      const t = UI_TEXT[currentLang];
+      document.getElementById('journal-grid').innerHTML = JOURNAL_ARTICLES.map(a => `
+        <article onclick="openArticle('${a.id}')" class="group cursor-pointer flex flex-col justify-between reveal-on-scroll">
+          <div>
+            <div class="aspect-[16/10] overflow-hidden bg-[#D5DAD6] mb-6">
+              <img src="${a.image}" alt="${a.title[currentLang]}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div class="flex items-center space-x-3 text-[11px] uppercase tracking-[0.2em] text-[#3F5E57] mb-3">
+              <span>${a.category[currentLang]}</span><span>·</span><span class="text-[#141614]/50">${a.date[currentLang]}</span>
+            </div>
+            <h3 class="text-2xl font-serif-editorial leading-snug group-hover:text-[#3F5E57] transition-colors mb-3">${a.title[currentLang]}</h3>
+            <p class="text-sm text-[#141614]/70 font-light leading-relaxed">${a.excerpt[currentLang]}</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-[#D5DAD6] inline-flex items-center space-x-2 text-xs uppercase tracking-[0.2em]">
+            <span>${t.journal.readMore}</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"></i>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+      observeReveals();
+    }
+
+    function openProduct(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      const t = UI_TEXT[currentLang];
+      document.getElementById('home-view').classList.add('hidden');
+      const detail = document.getElementById('product-detail-view');
+      detail.classList.remove('hidden');
+      updateHeaderStyle(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      detail.innerHTML = `
+        <button onclick="showHome()" class="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.2em] text-[#3F5E57] hover:text-[#141614] transition-colors mb-10">
+          <i data-lucide="arrow-left" class="w-4 h-4 stroke-[1.5]"></i>
+          <span>${t.products.back}</span>
+        </button>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="aspect-[4/3] w-full overflow-hidden bg-[#D5DAD6]">
+              <img src="${p.images[0]}" alt="${p.name[currentLang]}" class="w-full h-full object-cover" />
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-8">
+            <div>
+              <p class="text-xs uppercase tracking-[0.2em] text-[#3F5E57] mb-3">${p.collection[currentLang]} — ${p.designer[currentLang]}</p>
+              <h1 class="text-4xl md:text-5xl font-serif-editorial font-light leading-tight mb-4">${p.name[currentLang]}</h1>
+              <p class="text-2xl font-light text-[#141614]">${formatPrice(p.price)}</p>
+            </div>
+            <div class="h-px bg-[#D5DAD6]"></div>
+            <p class="text-sm md:text-base leading-relaxed text-[#141614]/80 font-light">${p.description[currentLang]}</p>
+            <div class="flex justify-between items-center py-4 border-y border-[#D5DAD6] text-sm">
+              <span class="uppercase tracking-[0.15em] text-xs text-[#141614]/60">${t.products.dimensionsLabel}</span>
+              <span class="font-light">${p.dimensions}</span>
+            </div>
+            <button onclick="addToCart('${p.id}')" class="w-full py-4 px-8 bg-[#141614] text-[#F5F6F4] text-xs uppercase tracking-[0.22em] hover:bg-[#3F5E57] transition-colors duration-300 flex items-center justify-center space-x-3">
+              <i data-lucide="shopping-bag" class="w-4 h-4 stroke-[1.5]"></i>
+              <span>${t.products.addToCart}</span>
+            </button>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function showHome() {
+      document.getElementById('product-detail-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      updateHeaderStyle(window.scrollY > 60);
+    }
+
+    function scrollToSection(id) {
+      showHome();
+      toggleMobileMenu(false);
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    }
+
+    function addToCart(productId) {
+      const p = PRODUCTS.find(x => x.id === productId);
+      const existing = cart.find(item => item.product.id === productId);
+      if (existing) existing.quantity += 1;
+      else cart.push({ product: p, material: p.materials[0], quantity: 1 });
+      renderCart();
+      showToast(UI_TEXT[currentLang].products.added);
+    }
+
+    function updateQty(idx, delta) {
+      cart[idx].quantity += delta;
+      if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const t = UI_TEXT[currentLang];
+      const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+      const totalPrice = cart.reduce((s, i) => s + i.product.price * i.quantity, 0);
+
+      const badge = document.getElementById('cart-badge');
+      badge.textContent = totalItems;
+      badge.classList.toggle('hidden', totalItems === 0);
+      document.getElementById('cart-count-title').textContent = totalItems;
+      document.getElementById('cart-total-price').textContent = formatPrice(totalPrice);
+
+      const container = document.getElementById('cart-items-container');
+      const form = document.getElementById('checkout-form');
+
+      if (cart.length === 0) {
+        form.classList.add('hidden');
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-[#141614]/50">
+            <i data-lucide="shopping-bag" class="w-10 h-10 stroke-[1] mb-3"></i>
+            <p class="text-sm font-light">${t.cart.empty}</p>
+          </div>
+        `;
+      } else {
+        form.classList.remove('hidden');
+        container.innerHTML = cart.map((item, idx) => `
+          <div class="flex space-x-4 border-b border-[#D5DAD6] pb-5">
+            <img src="${item.product.images[0]}" class="w-20 h-24 object-cover bg-[#D5DAD6]" />
+            <div class="flex-1 flex flex-col justify-between">
+              <div>
+                <h4 class="text-lg font-serif-editorial">${item.product.name[currentLang]}</h4>
+                <p class="text-xs text-[#3F5E57] mt-0.5">${item.material.name[currentLang]}</p>
+              </div>
+              <div class="flex justify-between items-center mt-3">
+                <div class="flex items-center border border-[#D5DAD6]">
+                  <button onclick="updateQty(${idx}, -1)" class="p-1.5 hover:bg-[#D5DAD6]"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                  <span class="px-3 text-xs">${item.quantity}</span>
+                  <button onclick="updateQty(${idx}, 1)" class="p-1.5 hover:bg-[#D5DAD6]"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                </div>
+                <span class="text-sm font-light">${formatPrice(item.product.price * item.quantity)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function handleCheckout(e) {
+      e.preventDefault();
+      const phone = document.getElementById('checkout-phone').value.trim();
+      const t = UI_TEXT[currentLang];
+      if (!phone) {
+        showToast(t.cart.alertPhoneError);
+        return;
+      }
+      showToast(t.cart.alertSuccess);
+      cart = [];
+      document.getElementById('checkout-phone').value = '';
+      renderCart();
+      toggleCart(false);
+    }
+
+    function handleSubscribe(e) {
+      e.preventDefault();
+      document.getElementById('newsletter-form').classList.add('hidden');
+      document.getElementById('newsletter-success').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openArticle(id) {
+      const a = JOURNAL_ARTICLES.find(x => x.id === id);
+      const modal = document.getElementById('article-modal');
+      document.getElementById('article-modal-content').innerHTML = `
+        <button onclick="closeArticle()" class="absolute top-6 right-6 p-2 hover:text-[#3F5E57]"><i data-lucide="x" class="w-6 h-6 stroke-[1.5]"></i></button>
+        <div class="text-xs uppercase tracking-[0.2em] text-[#3F5E57] mb-3">${a.category[currentLang]} · ${a.date[currentLang]}</div>
+        <h2 class="text-3xl md:text-5xl font-serif-editorial font-light leading-tight mb-8">${a.title[currentLang]}</h2>
+        <div class="aspect-[16/9] overflow-hidden bg-[#D5DAD6] mb-8"><img src="${a.image}" class="w-full h-full object-cover" /></div>
+        <div class="space-y-6 text-base leading-relaxed font-light text-[#141614]/85">
+          ${a.content[currentLang].map(p => `<p>${p}</p>`).join('')}
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeArticle() {
+      const modal = document.getElementById('article-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleCart(open) {
+      const drawer = document.getElementById('cart-drawer');
+      drawer.classList.toggle('hidden', !open);
+      drawer.classList.toggle('flex', open);
+    }
+
+    function toggleMobileMenu(open) {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden', !open);
+      menu.classList.toggle('flex', open);
+    }
+
+    function updateHeaderStyle(solid) {
+      const header = document.getElementById('main-header');
+      if (solid) {
+        header.className = 'fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-[#F5F6F4]/90 backdrop-blur-md border-b border-[#D5DAD6] py-4 text-[#141614]';
+      } else {
+        header.className = 'fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-transparent py-6 text-[#F5F6F4]';
+      }
+    }
+
+    function observeReveals() {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal-on-scroll:not(.is-visible)').forEach(el => observer.observe(el));
+    }
+
+    // Инициализация
+    window.addEventListener('scroll', () => {
+      if (document.getElementById('product-detail-view').classList.contains('hidden')) {
+        updateHeaderStyle(window.scrollY > 60);
+      }
+    }, { passive: true });
+
+    window.addEventListener('mousemove', e => {
+      const cursor = document.getElementById('custom-cursor');
+      if (cursor) cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    }, { passive: true });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLang('ru');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

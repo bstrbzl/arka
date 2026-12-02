@@ -6,6 +6,7 @@
   <meta name="description" content="RW Home — архитектурная мебель и предметы интерьера из камня, дерева и текстиля. Шоурумы в Астане и Алматы." />
   <meta name="theme-color" content="#101412" />
   <title>RW Home — Архитектурная мебель и предметы интерьера</title>
+  <link rel="icon" href="logo-mark.png" type="image/png" />
 
   <script>document.documentElement.classList.add('js');</script>
 
@@ -48,6 +49,11 @@
     .font-serif-editorial {
       font-family: var(--font-serif);
       font-optical-sizing: auto;
+    }
+
+    #main-header.is-clear .logo-for-light,
+    #main-header.is-solid .logo-for-dark {
+      display: none;
     }
 
     section[id],
@@ -144,10 +150,11 @@
   <!-- ====================================================================
        НАВИГАЦИЯ
   ==================================================================== -->
-  <header id="main-header" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-transparent py-6 text-[#F5F6F4]">
+  <header id="main-header" class="is-clear fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-transparent py-4 text-[#F5F6F4]">
     <div class="max-w-[1440px] mx-auto px-6 md:px-12 flex items-center justify-between">
-      <button type="button" onclick="showHome()" class="text-2xl md:text-3xl font-serif-editorial tracking-[0.18em] uppercase font-light">
-        RW Home
+      <button type="button" onclick="showHome()" class="shrink-0" aria-label="RW Home">
+        <img src="logo-mark-light.png" alt="" class="logo-for-dark h-11 md:h-12 w-auto" />
+        <img src="logo-mark.png" alt="" class="logo-for-light h-11 md:h-12 w-auto" />
       </button>
 
       <nav class="hidden md:flex items-center space-x-10 text-xs uppercase tracking-[0.2em] font-medium" aria-label="Основная">
@@ -181,7 +188,7 @@
   <!-- Мобильное меню -->
   <div id="mobile-menu" class="hidden fixed inset-0 z-50 bg-[#101412] text-[#F5F6F4] flex-col justify-between p-8" role="dialog" aria-modal="true" data-i18n-aria="a11y.menu" aria-label="Открыть меню">
     <div class="flex justify-between items-center">
-      <span class="text-2xl font-serif-editorial tracking-[0.18em]">RW Home</span>
+      <img src="logo-light.png" alt="RW Home" class="h-20 w-auto" />
       <button type="button" onclick="toggleMobileMenu(false)" class="p-2" data-i18n-aria="a11y.close" aria-label="Закрыть">
         <i data-lucide="x" class="w-6 h-6 stroke-[1.5]"></i>
       </button>
@@ -221,7 +228,7 @@
 
       <div class="relative z-10 max-w-[1440px] mx-auto w-full text-[#F5F6F4]">
         <div class="max-w-2xl">
-          <p class="animate-hero-1 font-serif-editorial text-6xl sm:text-7xl md:text-8xl tracking-[0.16em] uppercase font-light mb-6 md:mb-8">RW Home</p>
+          <img src="logo-light.png" alt="RW Home" width="608" height="494" class="animate-hero-1 h-48 sm:h-56 md:h-72 w-auto mb-6 md:mb-8" />
           <h1 class="animate-hero-2 text-2xl sm:text-3xl md:text-4xl font-serif-editorial font-light leading-snug tracking-tight mb-5" data-i18n="hero.title">
             Архитектура тишины
           </h1>
@@ -256,7 +263,7 @@
         </div>
         <div class="lg:col-span-7 reveal-on-scroll">
           <div class="aspect-[4/5] md:aspect-[16/14] overflow-hidden bg-[#D5DAD6]">
-            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85" alt="Архитектурное пространство RW Home" width="1400" height="1225" loading="lazy" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-1000" />
+            <img src="https://cdn.servicecdn.ru/@wmp-core/img/v1/TGbw4diioQTvWsoS2tIHEzR7rhNv2qnToU99k-3GQjo/rs:fit:1920:1440:0:0/g:ce:0:0/bg:ffffff/q:85/czM6Ly9kaXZhbi9ja2VkaXRvci93aWtpLWFydGljbGUvMjU3MC82M2M1NWNjMmEyOTdjLmpwZw.jpg?w=1600&h=600&fit=crop&crop=faces&auto=format,compress" alt="Архитектурное пространство RW Home" width="1400" height="1225" loading="lazy" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-1000" />
           </div>
         </div>
       </div>
@@ -325,7 +332,7 @@
     <div class="max-w-[1440px] mx-auto">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#F5F6F4]/15">
         <div class="md:col-span-4 space-y-6">
-          <div class="text-3xl font-serif-editorial tracking-[0.2em] uppercase">RW Home</div>
+          <img src="logo-light.png" alt="RW Home" class="h-32 w-auto" />
           <p class="text-xs text-[#F5F6F4]/65 leading-relaxed max-w-xs font-light" data-i18n="footer.desc">
             Архитектурная мебель и предметы интерьера. Созданы для тех, кто ценит тишину, пропорции и честность природных материалов.
           </p>
@@ -1071,8 +1078,8 @@
       headerIsSolid = solid;
       const header = document.getElementById('main-header');
       header.className = solid
-        ? 'fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-[#F5F6F4]/90 backdrop-blur-md border-b border-[#D5DAD6] py-4 text-[#141614]'
-        : 'fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-transparent py-6 text-[#F5F6F4]';
+        ? 'is-solid fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-[#F5F6F4]/90 backdrop-blur-md border-b border-[#D5DAD6] py-3 text-[#141614]'
+        : 'is-clear fixed top-0 left-0 right-0 z-40 transition-all duration-500 bg-transparent py-4 text-[#F5F6F4]';
     }
 
     const revealObserver = new IntersectionObserver((entries) => {
